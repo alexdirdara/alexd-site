@@ -183,4 +183,49 @@
     hit.addEventListener('touchmove', function (e) { show(e.touches[0]); }, { passive: true });
     hit.addEventListener('touchend', hide);
   }
+
+  // Tabbed sections (How it Works): buttons swap the panel in place instead of scrolling the page.
+  // Markup: [data-tabs] holding [role="tab"][aria-controls] buttons and [role="tabpanel"] panels.
+  // Any link with data-tab-open="panel-id" (the map squares) opens that panel and scrolls to it.
+  function activateTab(panelId, focus) {
+    var panel = document.getElementById(panelId);
+    if (!panel) return null;
+    var group = panel.closest('[data-tabs]');
+    group.querySelectorAll('[role="tab"]').forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === panelId;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    group.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+      p.classList.toggle('is-active', p.id === panelId);
+    });
+    return group;
+  }
+  document.querySelectorAll('[data-tabs]').forEach(function (group) {
+    var tabs = Array.prototype.slice.call(group.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { activateTab(t.getAttribute('aria-controls')); });
+      t.addEventListener('keydown', function (e) {
+        var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (next === null) return;
+        e.preventDefault();
+        var target = tabs[(next + tabs.length) % tabs.length];
+        activateTab(target.getAttribute('aria-controls'), true);
+      });
+    });
+  });
+  document.querySelectorAll('[data-tab-open]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var group = activateTab(link.getAttribute('data-tab-open'));
+      if (!group) return;
+      e.preventDefault();
+      group.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  // Opening the page at #forcing (for example) shows that panel
+  if (location.hash) {
+    var fromHash = document.getElementById(location.hash.slice(1));
+    if (fromHash && fromHash.getAttribute('role') === 'tabpanel') activateTab(fromHash.id);
+  }
 })();

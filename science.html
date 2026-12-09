@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it Works | Alex Dirdara</title>
-  <meta name="description" content="Mapping your internal operating system: what's worth doing, what you feel like doing, and how we bring you back to your best days.">
+  <meta name="description" content="Mapping your internal wiring: what's worth doing, what you feel like doing, and how we bring you back to your best days.">
   <meta property="og:title" content="How it Works | Alex Dirdara">
   <meta property="og:image" content="https://alexdirdara.com/assets/img/alex-portrait.jpg">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
@@ -50,7 +50,7 @@
     <section class="page-intro">
       <div class="container">
         <div class="eyebrow with-rule">How it Works</div>
-        <h1>Mapping your <span class="hl">internal operating system.</span></h1>
+        <h1>Mapping your <span class="hl">internal wiring.</span></h1>
         <p class="lead">These simple concepts based in neurobiological principles help us reverse-engineer what brings about your best days.</p>
       </div>
     </section>
@@ -58,25 +58,25 @@
     <!-- THE MAP -->
     <section class="qmap-section">
       <div class="container">
-        <div class="qmap reveal" role="group" aria-label="Map of your internal operating system: worth doing on one axis, feel like doing on the other">
+        <div class="qmap reveal" role="group" aria-label="Map of your internal wiring: worth doing on one axis, feel like doing on the other">
           <div class="qmap-y" aria-hidden="true"><span>Worth doing</span></div>
           <div class="qmap-grid">
-            <a class="q q-forcing" href="#forcing">
+            <a class="q q-forcing" href="#forcing" data-tab-open="forcing">
               <span class="q-tag">Worth doing, don’t feel like doing</span>
               <h3><span class="q-num">02</span> Forcing</h3>
               <p>The vision is clear, but the work feels heavy.</p>
             </a>
-            <a class="q q-align" href="#alignment">
+            <a class="q q-align" href="#alignment" data-tab-open="alignment">
               <span class="q-tag">Worth doing, feel like doing</span>
               <h3><span class="q-num">01</span> Alignment</h3>
               <p>Your best days. How you operate and what you’re building line up.</p>
             </a>
-            <a class="q q-compulsions" href="#compulsions">
+            <a class="q q-compulsions" href="#compulsions" data-tab-open="compulsions">
               <span class="q-tag">Not worth doing, don’t feel like doing</span>
               <h3><span class="q-num">04</span> Compulsions</h3>
               <p>Automatic habits, like picking up your phone before you notice.</p>
             </a>
-            <a class="q q-distractions" href="#distractions">
+            <a class="q q-distractions" href="#distractions" data-tab-open="distractions">
               <span class="q-tag">Not worth doing, feel like doing</span>
               <h3><span class="q-num">03</span> Distractions</h3>
               <p>Busy work, and the distractions you reach for on purpose.</p>
@@ -85,84 +85,163 @@
           <div class="qmap-x" aria-hidden="true"><span>Feel like doing</span></div>
         </div>
 
-        <nav class="jump-links qmap-links" aria-label="On this page">
-          <a href="#alignment"><span class="n">01</span> Alignment</a>
-          <a href="#forcing"><span class="n">02</span> Forcing</a>
-          <a href="#distractions"><span class="n">03</span> Distractions</a>
-          <a href="#compulsions"><span class="n">04</span> Compulsions</a>
-        </nav>
       </div>
     </section>
 
-    <!-- 01 ALIGNMENT -->
-    <section class="angle q-section" id="alignment">
-      <div class="container">
-        <div class="q-head reveal">
-          <span class="qmini" data-q="tr" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <span class="q-eyebrow">01 &middot; Worth doing, feel like doing</span>
-            <h2>Alignment</h2>
+    <!-- THE FOUR QUADRANTS: one section, the buttons underneath swap the panel -->
+    <section class="angle q-section" id="quadrants">
+      <div class="container" data-tabs>
+        <div class="tab-panels">
+
+          <div class="tab-panel is-active" role="tabpanel" id="alignment" aria-labelledby="tab-alignment">
+            <div class="q-head">
+              <span class="qmini" data-q="tr" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div>
+                <span class="q-eyebrow">01 &middot; Worth doing, feel like doing</span>
+                <h2>Alignment</h2>
+              </div>
+            </div>
+            <div class="angle-copy q-body">
+              <p class="kicker">These are your best days. Your internal wiring and what you’re building are pointing the same way.</p>
+              <p>Your internal wiring dictates where you put your attention and energy, how you make decisions and what motivates you. When it’s in alignment with your vision, <strong>you stop needing to force yourself.</strong> Success starts to feel consistent, and results start to build on top of each other.</p>
+              <p>This is where we start. <span class="u">We map you at your best:</span> how you think, feel, make decisions, and what moves you, so we know exactly what we’re bringing you back to.</p>
+            </div>
           </div>
+
+          <div class="tab-panel" role="tabpanel" id="forcing" aria-labelledby="tab-forcing">
+            <div class="q-head">
+              <span class="qmini" data-q="tl" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div>
+                <span class="q-eyebrow">02 &middot; Worth doing, don’t feel like doing</span>
+                <h2>Forcing</h2>
+              </div>
+            </div>
+            <div class="angle-copy q-body">
+              <p class="kicker">The vision is clear, but all the work feels heavy.</p>
+              <p>This often happens when the relationship between your goal and your daily tasks has changed. <strong>The work no longer feels like it’s contributing to your vision</strong>, so even the important tasks take more effort than they should.</p>
+              <p>High performers are very good at pushing through. But each time you force yourself, you have less opportunity to rest, and your drive starts coming in bursts.</p>
+              <p>We find the fall off point where the work stopped feeling connected, and <span class="u">reconnect your daily tasks to what you’re building.</span></p>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="distractions" aria-labelledby="tab-distractions">
+            <div class="q-head">
+              <span class="qmini" data-q="br" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div>
+                <span class="q-eyebrow">03 &middot; Not worth doing, feel like doing</span>
+                <h2>Distractions</h2>
+              </div>
+            </div>
+            <div class="angle-copy q-body">
+              <p class="kicker">Work that feels important in the moment, but doesn’t meaningfully contribute to the bigger vision.</p>
+              <p>Busy work lives here: answering every message the second it arrives, or polishing something that was already good enough. So do the breaks you reach for on purpose, like a stretch of doomscrolling to take the edge off.</p>
+              <p><strong>These moments usually point to something your drive needs.</strong> Once we know what that is, you can get it in a way that brings you back to your best days.</p>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="compulsions" aria-labelledby="tab-compulsions">
+            <div class="q-head">
+              <span class="qmini" data-q="bl" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div>
+                <span class="q-eyebrow">04 &middot; Not worth doing, don’t feel like doing</span>
+                <h2>Compulsions</h2>
+              </div>
+            </div>
+            <div class="angle-copy q-body">
+              <p class="kicker">The things you do automatically, without ever really choosing them.</p>
+              <p>Picking up your phone or opening social media before you’ve even realized it. Following rules you inherited from an old boss, long after they stopped serving you.</p>
+              <p>These run on autopilot, which is why willpower rarely reaches them. <strong>Once we find the fall off points that set them off, you get the choice back</strong>, and you can return to your best.</p>
+            </div>
+          </div>
+
         </div>
-        <div class="angle-copy q-body reveal">
-          <p class="kicker">These are your best days. Your internal operating system and what you’re building are pointing the same way.</p>
-          <p>Your operating system dictates where you put your attention and energy, how you make decisions and what motivates you. When it’s in alignment with your vision, <strong>you stop needing to force yourself.</strong> Success starts to feel consistent, and results start to build on top of each other.</p>
-          <p>This is where we start. <span class="u">We map you at your best:</span> how you think, feel, make decisions, and what moves you, so we know exactly what we’re bringing you back to.</p>
+        <div class="tab-row" role="tablist" aria-label="The four quadrants">
+          <button type="button" class="tab-btn" role="tab" id="tab-alignment" aria-controls="alignment" aria-selected="true"><span class="n">01</span> Alignment</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-forcing" aria-controls="forcing" aria-selected="false" tabindex="-1"><span class="n">02</span> Forcing</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-distractions" aria-controls="distractions" aria-selected="false" tabindex="-1"><span class="n">03</span> Distractions</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-compulsions" aria-controls="compulsions" aria-selected="false" tabindex="-1"><span class="n">04</span> Compulsions</button>
         </div>
       </div>
     </section>
 
-    <!-- 02 FORCING -->
-    <section class="angle q-section" id="forcing">
+    <!-- THE ACTION FORMULA -->
+    <section class="angle formula-section" id="action-formula">
       <div class="container">
-        <div class="q-head reveal">
-          <span class="qmini" data-q="tl" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <span class="q-eyebrow">02 &middot; Worth doing, don’t feel like doing</span>
-            <h2>Forcing</h2>
-          </div>
+        <div class="section-head reveal">
+          <div class="eyebrow with-rule">The Action Formula</div>
+          <h2>How your internal wiring calculates your daily actions</h2>
         </div>
-        <div class="angle-copy q-body reveal">
-          <p class="kicker">The vision is clear, but all the work feels heavy.</p>
-          <p>This often happens when the relationship between your goal and your daily tasks has changed. <strong>The work no longer feels like it’s contributing to your vision</strong>, so even the important tasks take more effort than they should.</p>
-          <p>High performers are very good at pushing through. But each time you force yourself, you have less opportunity to rest, and your drive starts coming in bursts.</p>
-          <p>We find the fall off point where the work stopped feeling connected, and <span class="u">reconnect your daily tasks to what you’re building.</span></p>
+
+        <div class="formula-card reveal">
+          <div class="formula" role="img" aria-label="Action equals reward divided by effort plus risk">
+            <span class="f-word">Action</span>
+            <span class="f-eq" aria-hidden="true">=</span>
+            <span class="f-frac" aria-hidden="true">
+              <span class="f-top">Reward</span>
+              <span class="f-bot">Effort + Risk</span>
+            </span>
+          </div>
+
+          <div class="f-cases">
+            <div class="f-case easy">
+              <div class="f-case-head"><span class="f-badge">Feels easy</span><span class="f-math">1.0 &divide; 0.8 = 1.25</span></div>
+              <div class="f-row"><span>Reward</span><div class="f-track"><i class="g" style="width:100%"></i></div><b>1.0</b></div>
+              <div class="f-row"><span>Effort + Risk</span><div class="f-track"><i class="y" style="width:80%"></i></div><b>0.8</b></div>
+              <p>When reward is higher than effort + risk, an action feels easy.</p>
+            </div>
+            <div class="f-case forced">
+              <div class="f-case-head"><span class="f-badge">Feels forced</span><span class="f-math">0.8 &divide; 1.0 = 0.8</span></div>
+              <div class="f-row"><span>Reward</span><div class="f-track"><i class="y" style="width:80%"></i></div><b>0.8</b></div>
+              <div class="f-row"><span>Effort + Risk</span><div class="f-track"><i class="r" style="width:100%"></i></div><b>1.0</b></div>
+              <p>When effort + risk is higher than reward, an action feels forced.</p>
+            </div>
+          </div>
+
+          <div class="f-terms">
+            <div class="f-term reward"><h3>Reward</h3><p>The perceived payoff of an action.</p></div>
+            <div class="f-term effort"><h3>Effort</h3><p>Physical or mental energy required to complete the action.</p></div>
+            <div class="f-term risk"><h3>Risk</h3><p>Physical, mental or social harm that may result from completing the action.</p></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 03 DISTRACTIONS -->
-    <section class="angle q-section" id="distractions">
-      <div class="container">
-        <div class="q-head reveal">
-          <span class="qmini" data-q="br" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <span class="q-eyebrow">03 &middot; Not worth doing, feel like doing</span>
-            <h2>Distractions</h2>
-          </div>
+    <!-- THE ACTION FORMULA IN YOUR LIFE: three scenarios, same buttons as the quadrants -->
+    <section class="angle life-section" id="in-your-life">
+      <div class="container" data-tabs>
+        <div class="section-head reveal">
+          <div class="eyebrow with-rule">In practice</div>
+          <h2>The Action Formula in your life</h2>
+          <p class="lead">This is something I explore in depth with my clients, but here are a few examples of situations that frequently show up.</p>
         </div>
-        <div class="angle-copy q-body reveal">
-          <p class="kicker">Work that feels important in the moment, but doesn’t meaningfully contribute to the bigger vision.</p>
-          <p>Busy work lives here: answering every message the second it arrives, or polishing something that was already good enough. So do the breaks you reach for on purpose, like a stretch of doomscrolling to take the edge off.</p>
-          <p><strong>These moments usually point to something your drive needs.</strong> Once we know what that is, you can get it in a way that brings you back to your best days.</p>
-        </div>
-      </div>
-    </section>
+        <div class="tab-panels life-panels">
 
-    <!-- 04 COMPULSIONS -->
-    <section class="angle q-section" id="compulsions">
-      <div class="container">
-        <div class="q-head reveal">
-          <span class="qmini" data-q="bl" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <div>
-            <span class="q-eyebrow">04 &middot; Not worth doing, don’t feel like doing</span>
-            <h2>Compulsions</h2>
+          <div class="tab-panel is-active" role="tabpanel" id="meaning" aria-labelledby="tab-meaning">
+            <span class="q-eyebrow">Scenario 1 &middot; Meaning</span>
+            <h3 class="life-title">An action may carry hidden meaning.</h3>
+            <div class="life-box example"><span class="life-label">Example</span><p>You’ve got to build a website for a client, something you’ve done countless times. Right when it’s ready, you think your friends or parents might see it, and you hesitate and slip into perfecting it for an additional few days.</p></div>
+            <div class="life-box implication"><span class="life-label">Implication</span><p>Your internal wiring may flag an action as high effort or risk because it must also be good enough for that external validation.</p></div>
           </div>
+
+          <div class="tab-panel" role="tabpanel" id="history" aria-labelledby="tab-history">
+            <span class="q-eyebrow">Scenario 2 &middot; History</span>
+            <h3 class="life-title">An action may be influenced by your past attempts.</h3>
+            <div class="life-box example"><span class="life-label">Example</span><p>You’ve tried to start cold calling a number of times in the past. You got through one or two calls, but ultimately gave up on it.</p></div>
+            <div class="life-box implication"><span class="life-label">Implication</span><p>Each time you have a negative emotion while trying to perform the action, your internal wiring drives you to further avoid that action, raising the effort and risk.</p></div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="overstimulated" aria-labelledby="tab-overstimulated">
+            <span class="q-eyebrow">Scenario 3 &middot; Overstimulated</span>
+            <h3 class="life-title">An action may feel forced when your nervous system is overstimulated.</h3>
+            <div class="life-box example"><span class="life-label">Example</span><p>You’re about to deliver an invoice you’ve sent dozens of times in the past to other clients. Something makes you feel uneasy about doing it.</p></div>
+            <div class="life-box implication"><span class="life-label">Implication</span><p>Your internal wiring needs a certain amount of bandwidth to complete a task. Sleep, diet, stress levels, etc. can lower that bandwidth until no actions feel worth doing, regardless of reward, effort or risk.</p></div>
+          </div>
+
         </div>
-        <div class="angle-copy q-body reveal">
-          <p class="kicker">The things you do automatically, without ever really choosing them.</p>
-          <p>Picking up your phone or opening social media before you’ve even realized it. Following rules you inherited from an old boss, long after they stopped serving you.</p>
-          <p>These run on autopilot, which is why willpower rarely reaches them. <strong>Once we find the fall off points that set them off, you get the choice back</strong>, and you can return to your best.</p>
+        <div class="tab-row" role="tablist" aria-label="Scenarios">
+          <button type="button" class="tab-btn" role="tab" id="tab-meaning" aria-controls="meaning" aria-selected="true"><span class="n">01</span> Meaning</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-history" aria-controls="history" aria-selected="false" tabindex="-1"><span class="n">02</span> History</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-overstimulated" aria-controls="overstimulated" aria-selected="false" tabindex="-1"><span class="n">03</span> Overstimulated</button>
         </div>
       </div>
     </section>

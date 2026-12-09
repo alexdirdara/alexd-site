@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Quiz funnel (/quiz). Builds on styles.css, quiz.css and quiz2.css:
+   questions on the dark green, results on the plain site background.
+   ========================================================================== */
+
+/* Statements: five answers in a row, stacked on phones */
+.likert { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 30px; }
+.likert .opt {
+  flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: 10px; padding: 16px 8px; font-size: .95rem; font-weight: 600;
+}
+.likert .opt .key { margin: 0; }
+@media (max-width: 680px) {
+  .likert { grid-template-columns: 1fr; gap: 8px; }
+  .likert .opt { flex-direction: row; justify-content: flex-start; text-align: left; padding: 14px 16px; }
+}
+.scenario-lead { margin-top: 4px; }
+
+/* ------------------------------------------------------------------ Results */
+.screen.fun-report { max-width: none; }
+.fun-col { max-width: 720px; margin: 0 auto; }
+.fun-col p { color: var(--ink-soft); font-size: 1.14rem; line-height: 1.75; margin: 0 0 1.05em; }
+.fun-col p.opener {
+  font-family: var(--font-display); font-weight: 400; color: var(--ink); outline: none;
+  font-size: clamp(1.55rem, 3.4vw, 2.2rem); line-height: 1.25; letter-spacing: -0.01em; margin-bottom: .9em; text-wrap: balance;
+}
+
+.fun-col p.opener.long { font-size: clamp(1.3rem, 2.8vw, 1.8rem); line-height: 1.35; }
+
+/* Score bar */
+.fun-score { margin: 4px 0 clamp(32px, 5vw, 48px); }
+.fun-score-top {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;
+  font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.fun-score-top b { font-size: 1rem; letter-spacing: .02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fun-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.fun-bar span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--green-700); transition: width 1s ease; }
+
+/* Logos and booking */
+.fun-logos { margin: clamp(44px, 7vw, 72px) 0 0; }
+.fun-book { max-width: 1000px; margin: clamp(32px, 5vw, 48px) auto 0; scroll-margin-top: 90px; }
+.cal-card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; padding: 8px 0; }
+.cal-embed { min-width: 320px; height: 720px; }
+@media (max-width: 760px) { .cal-embed { height: 1020px; } }
+.book-fallback { text-align: center; font-size: .9rem; color: var(--muted); margin: 14px 0 0; }
+.book-fallback a { color: var(--green-700); font-weight: 700; }
+
+/* "No good times?" message form */
+.fun-alt { margin-top: 28px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.fun-alt .faq-answer p { font-size: 1.02rem; margin-bottom: 16px; }
+.fun-form { display: grid; gap: 14px; }
+.fun-form label { display: grid; gap: 6px; font-size: .92rem; font-weight: 600; color: var(--ink); }
+.fun-form input, .fun-form textarea {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400;
+}
+.fun-form textarea { resize: vertical; min-height: 110px; }
+.fun-form input:focus, .fun-form textarea:focus { outline: 2px solid var(--sage-400); outline-offset: 1px; border-color: transparent; }
+.fun-form .btn { justify-self: start; }
+.fun-honey { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fun-col p.fun-status, .fun-status { min-height: 1.4em; margin: 0; font-size: .95rem; color: var(--muted); }
+.fun-col p.fun-status.ok, .fun-status.ok { color: var(--green-700); }
+.fun-col p.fun-status.err, .fun-status.err { color: var(--loss); }
+.fun-status a { color: inherit; font-weight: 700; }
+
+/* Not-a-fit page */
+.fun-link { color: var(--green-700); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.fun-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 4px 0 12px; }
+.fun-actions .btn { justify-content: center; width: 100%; }
+@media (max-width: 480px) { .fun-actions { grid-template-columns: 1fr; } }
+
+/* The results page has no floating footer, so give the stage room at the top */
+.report-mode .stage { place-items: start center; grid-template-columns: minmax(0, 1fr); padding-top: clamp(28px, 6vh, 64px); }
+.fun-logos { overflow: hidden; min-width: 0; }

@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your State Archetype | Alex Dirdara</title>
-  <meta name="description" content="16 quick questions to discover your State Archetype: the state that takes over in your hardest moments, what it's costing you each quarter, and why the fixes you've tried haven't stuck.">
-  <meta property="og:title" content="What's your State Archetype?">
-  <meta property="og:description" content="Find the state that takes over in your hardest moments, and what it's costing you every quarter. About 4 minutes.">
-  <meta property="og:image" content="https://alexdirdara.com/assets/img/alex-portrait.jpg">
+  <title>A Quick Quiz for Founders and Executives | Alex Dirdara</title>
+  <meta name="description" content="Ten quick questions for founders and executives about how you do your best work.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="A quick quiz for founders and executives">
+  <meta property="og:description" content="Ten quick questions about how you do your best work. About 2 minutes.">
+  <meta property="og:image" content="https://alexdirdara.com/assets/img/og-start.png">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/quiz.css">
+  <link rel="stylesheet" href="assets/css/quiz2.css">
+  <link rel="stylesheet" href="assets/css/funnel.css">
 </head>
 <body class="quiz-body">
   <a class="skip-link" href="#stage">Skip to the quiz</a>
@@ -25,7 +28,8 @@
       <img class="logo-light-bg" src="assets/img/logo-ad.png" alt="" width="56" height="30">
       <span>Alex Dirdara</span>
     </a>
-    <ol class="phase-dots" aria-label="Progress"></ol>
+    <div class="q2-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span></span></div>
+    <a class="btn btn-primary btn-sm quiz-book" href="#book">Free Consultation</a>
     <a class="quiz-exit" href="/">Exit</a>
   </header>
 
@@ -37,9 +41,9 @@
 
   <footer class="quiz-foot">
     <button type="button" class="foot-btn" data-restart>&#8634; Restart</button>
-    <button type="button" class="foot-btn" data-motion aria-pressed="false">Reduce motion</button>
   </footer>
 
-  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/funnel.js"></script>
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
 </body>
 </html>
