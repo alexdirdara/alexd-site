@@ -5,11 +5,11 @@
      scenario 1 (car): A 3, B 0
      scenario 2 (client praise): A 3, B 0
      scenario 3 (low-value task): A 2, B 3
-   27 or more shows the main results page, 26 or less the "not a fit" page. */
+   20 or more shows the main results page (The Nitrous Loop), 19 or less Steady Progress. */
 (function () {
   'use strict';
 
-  var PASS_MARK = 27;
+  var PASS_MARK = 20;
   var MAX_SCORE = 44;
   var CALENDLY = 'https://calendly.com/dirdara/gapmap';
   var CAL_STYLE = 'hide_gdpr_banner=1&background_color=fbf8f2&text_color=1e2620&primary_color=2f4a3a';
@@ -153,24 +153,173 @@
     return list.map(function (p) { return '<p>' + p + '</p>'; }).join('');
   }
 
-  var MAIN_COPY = [
+  /* ------------------------------------------------------- Result card + gauge
+     A dial from 0 to 44: under 20 is green (Steady Progress), 20 and over is yellow
+     (The Nitrous Loop). No red, so nothing reads as danger. */
+  var G = { cx: 150, cy: 140, R: 100, r: 80, labelR: 127 };
+
+  function gPoint(rad, v) {
+    var a = (135 + 270 * v / MAX_SCORE) * Math.PI / 180;
+    return (G.cx + rad * Math.cos(a)).toFixed(2) + ' ' + (G.cy + rad * Math.sin(a)).toFixed(2);
+  }
+  function gArc(rad, v0, v1) {
+    var large = 270 * (v1 - v0) / MAX_SCORE > 180 ? 1 : 0;
+    return 'M' + gPoint(rad, v0) + ' A' + rad + ' ' + rad + ' 0 ' + large + ' 1 ' + gPoint(rad, v1);
+  }
+
+  function gaugeSVG(s) {
+    var g = Math.min(s, PASS_MARK);
+    var labels = [0, 10, 20, 30, 40].map(function (v) {
+      var xy = gPoint(G.labelR, v).split(' ');
+      return '<text class="g-label" x="' + xy[0] + '" y="' + xy[1] + '">' + v + '</text>';
+    }).join('');
+    return '<svg class="gauge" viewBox="0 0 300 248" aria-hidden="true">' +
+      '<path class="g-track" d="' + gArc(G.R, 0, MAX_SCORE) + '"/>' +
+      '<path class="g-zone green" d="' + gArc(G.r, 0, PASS_MARK) + '"/>' +
+      '<path class="g-zone yellow" d="' + gArc(G.r, PASS_MARK, MAX_SCORE) + '"/>' +
+      '<path class="g-fill green" pathLength="1" d="' + gArc(G.R, 0, g) + '"/>' +
+      (s > PASS_MARK ? '<path class="g-fill yellow" pathLength="1" d="' + gArc(G.R, PASS_MARK, s) + '"/>' : '') +
+      '<g class="g-needle"><path d="M' + gPoint(G.R - 15, 0) + ' L' + gPoint(G.R + 15, 0) + '"/></g>' +
+      labels +
+      '<text class="g-num" x="150" y="140">0</text>' +
+      '<text class="g-of" x="150" y="186">out of ' + MAX_SCORE + '</text>' +
+    '</svg>';
+  }
+
+  function resultCard(s, pass) {
+    var name = pass ? 'The Nitrous Loop' : 'Steady Progress';
+    return '<section class="fun-result" aria-label="Your result">' +
+      '<span class="fun-result-eyebrow">Your result</span>' +
+      '<h1 class="fun-result-title" tabindex="-1" data-focus>' + name + '</h1>' +
+      '<div class="gauge-wrap" role="img" aria-label="Your score is ' + s + ' out of ' + MAX_SCORE + '. Under ' + PASS_MARK + ' is Steady Progress, ' + PASS_MARK + ' and over is The Nitrous Loop.">' +
+        gaugeSVG(s) +
+      '</div>' +
+    '</section>';
+  }
+
+  // Sweep the dial up to the score: green first, then yellow, with the needle and number in step
+  function animateGauge(root, s) {
+    var svg = root.querySelector('.gauge');
+    if (!svg) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var D = reduce ? 0 : 1500;
+    var g = Math.min(s, PASS_MARK);
+    var green = svg.querySelector('.g-fill.green'), yellow = svg.querySelector('.g-fill.yellow');
+    var needle = svg.querySelector('.g-needle'), num = svg.querySelector('.g-num');
+    green.style.transition = 'stroke-dashoffset ' + (D * g / s) + 'ms linear';
+    if (yellow) yellow.style.transition = 'stroke-dashoffset ' + (D * (s - g) / s) + 'ms linear ' + (D * g / s) + 'ms';
+    needle.style.transition = 'transform ' + D + 'ms linear';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        green.style.strokeDashoffset = '0';
+        if (yellow) yellow.style.strokeDashoffset = '0';
+        needle.style.transform = 'rotate(' + (270 * s / MAX_SCORE) + 'deg)';
+      });
+    });
+    if (!D) { num.textContent = s; return; }
+    var t0 = null;
+    (function tick(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / D);
+      num.textContent = Math.round(s * k);
+      if (k < 1) requestAnimationFrame(tick);
+    })(performance.now());
+  }
+
+  /* --------------------------------------------- The Nitrous Loop vs the alternative
+     Two timelines on the same three bands (forcing, steady drive, burnout), drawn
+     in a 640 x 240 space. The curve goes through every point listed. */
+  var CHART_W = 640, CHART_H = 240;
+
+  function smoothPath(pts) {
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+    }
+    return d;
+  }
+  function at(x, y) { return 'left:' + (x / CHART_W * 100).toFixed(2) + '%;top:' + (y / CHART_H * 100).toFixed(2) + '%'; }
+
+  function loopChart(o) {
+    return '<div class="tline ' + o.tone + '">' +
+      '<div class="tline-head"><h3>' + o.title + '</h3><p>' + o.sub + '</p></div>' +
+      '<div class="tline-body">' +
+        '<div class="tline-axis" aria-hidden="true"><span>Forcing</span><span>Steady drive</span><span>Burnout</span></div>' +
+        '<div class="tline-chart">' +
+          '<div class="tline-bands" aria-hidden="true"><i></i><i></i><i></i></div>' +
+          '<svg viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" preserveAspectRatio="none" aria-hidden="true">' +
+            '<path d="' + smoothPath(o.pts) + '" vector-effect="non-scaling-stroke"/>' +
+          '</svg>' +
+          o.dots.map(function (p) { return '<span class="tline-dot" style="' + at(p[0], p[1]) + '"></span>'; }).join('') +
+          o.notes.map(function (n) { return '<span class="tline-note ' + n[3] + '" style="' + at(n[0], n[1]) + '">' + n[2] + '</span>'; }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function loopsFigure() {
+    return '<figure class="tlines" aria-label="Two timelines. The Nitrous Loop: drive falls off, gets forced back up with a big push, then crashes into burnout for days before climbing back. The alternative: drive stays in a steady band, small dips come back quickly.">' +
+      loopChart({
+        tone: 'nitrous', title: 'The Nitrous Loop', sub: 'Big vision &rarr; high friction &rarr; nitrous push &rarr; burnout',
+        pts: [[0, 110], [45, 100], [90, 118], [132, 150], [155, 170], [185, 158], [212, 80], [240, 26], [268, 48], [300, 150], [332, 212], [372, 222], [412, 216], [448, 170], [478, 120], [515, 106], [548, 126], [580, 160], [608, 96], [630, 40], [640, 30]],
+        dots: [[132, 150], [240, 26], [580, 160]],
+        notes: [[132, 196, 'Fall-off point', 'c'], [226, 24, 'Nitrous push', 'l'], [392, 188, 'Burnout: days lost', 'c']]
+      }) +
+      loopChart({
+        tone: 'steady', title: 'The alternative', sub: 'Big vision &rarr; low friction &rarr; steady daily momentum',
+        pts: [[0, 110], [40, 100], [80, 114], [120, 102], [160, 112], [195, 140], [228, 106], [268, 96], [308, 110], [348, 98], [388, 110], [425, 138], [458, 104], [498, 94], [538, 108], [578, 96], [618, 104], [640, 100]],
+        dots: [[195, 140], [425, 138]],
+        notes: [[195, 180, 'Fall-off point, quick return', 'c'], [330, 44, 'Steady daily momentum', 'c']]
+      }) +
+      '<figcaption>Time &rarr;</figcaption>' +
+    '</figure>';
+  }
+
+  // Draw the lines once the figure scrolls into view
+  function watchLoops(root) {
+    var fig = root.querySelector('.tlines');
+    if (!fig) return;
+    if (!('IntersectionObserver' in window)) { fig.classList.add('drawn'); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { fig.classList.add('drawn'); io.disconnect(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(fig);
+  }
+
+  /* ------------------------------------------------------------- Main result */
+  var MAIN_COPY_1 = [
+    'Based on your answers, let me try to guess what kind of person you are.',
     'You’re a 29-52 year old founder or executive, earning anywhere from $150K to $1M+.',
-    'You’re ambitious, hold high standards, and observe things most people miss. When you’re solving a real problem, or when you can clearly see how today’s to-do list connects to the future you’re building, you’re a machine.',
+    '<strong>You’re ambitious, hold high standards, and observe things most people miss.</strong>',
+    'When you’re solving a real problem, or when you can clearly see how today’s to-do list connects to the future you’re building, <strong>you’re a machine.</strong>',
     'The problem is the rest of the time, when things start to feel… off.',
-    'Everything gets heavy. You feel guilty when you want to take a break. You’re viscerally aware of the money and impact you’re leaving on the table while waiting for the spark to re-ignite.',
-    'Externally, those around you watch you succeed and deliver. Internally, you feel the friction and what it took to get there.',
-    'My name is Alex Dirdara. I’ve spent thousands of hours talking to founders and executives, and I kept coming across the exact same pattern.',
-    'The same internal wiring that drives them to reach for higher standards uses those standards to make them feel behind, and the work to feel heavy.',
-    'Grit, discipline, willpower: those are like running nitrous in a car. They boost them over a difficult period, but often run out by the next obstacle.',
+    '<strong>Everything gets heavy.</strong> You feel guilty when you want to take a break.',
+    'You’re viscerally aware of <strong>the money and impact you’re leaving on the table</strong> while waiting for the spark to re-ignite.',
+    'Externally, those around you watch you succeed and deliver.',
+    'Internally, <strong>you feel the friction and what it took to get there.</strong>'
+  ];
+  var INTRO_COPY = [
+    'My name is Alex Dirdara. I’ve spent thousands of hours talking to founders and executives, and I kept coming across <strong>the exact same pattern.</strong>',
+    'The same internal wiring that drives them to reach for higher standards <strong>uses those standards to make them feel behind</strong>, and the work to feel heavy.'
+  ];
+  var MAIN_COPY_2 = [
+    'Grit, discipline, willpower: those are like <strong>running nitrous in a car.</strong> They boost them over a difficult period, but often run out by the next obstacle.',
     'Nearly every single one of my private clients started off with the belief that discipline is necessary and the ups and downs are simply part of what they’re building.',
-    'Meanwhile, they were losing hours, days, or even weeks to burnout from forcing themselves through those heavy off-days.',
-    'What I taught them was an alternative to discipline.',
-    'One that made it possible to act daily and build momentum without force, where the off feeling was far less potent and they no longer needed to wrestle with it.',
-    'This is why I’d like you to scroll down and book a quick, free 30 minute call.',
-    'I’ll walk you through something I’ve only ever given to private clients in the past: a roadmap for reaching the next stage of what you’re building faster and with minimal internal friction.',
-    'Most people who learn this alternative to discipline immediately understand where that feeling of friction was coming from and exactly what to do about it.',
+    'Meanwhile, they were <strong>losing hours, days, or even weeks to burnout</strong> from forcing themselves through those heavy off-days.',
+    'What I taught them was <strong>an alternative to discipline.</strong>'
+  ];
+  var MAIN_COPY_3 = [
+    'One that made it possible to <strong>act daily and build momentum without force</strong>, where the off feeling was far less potent and they no longer needed to wrestle with it.',
+    'This is why I’d like you to scroll down and <strong>book a quick, free 30 minute call.</strong>',
+    'I’ll walk you through something I’ve only ever given to private clients in the past: <strong>a roadmap for reaching the next stage of what you’re building</strong> faster and with minimal internal friction.',
+    'Most people who learn this alternative to discipline <strong>immediately understand where that feeling of friction was coming from</strong> and exactly what to do about it.',
     'If you’re interested in ongoing support, we can talk about what that looks like at the end of the call, it’ll be your choice.',
-    'Either way, you’ll walk away with a different perspective on discipline and something you’ll be excited to test for yourself the moment you hang up.'
+    'Either way, you’ll walk away with a different perspective on discipline and <strong>something you’ll be excited to test for yourself</strong> the moment you hang up.'
   ];
 
   function chev() {
@@ -178,17 +327,19 @@
   }
 
   function renderMain(s) {
-    var pct = Math.round(s / MAX_SCORE * 100);
     var calUrl = CALENDLY + '?' + CAL_STYLE + '&utm_source=quiz&utm_content=score-' + s;
     stage.innerHTML =
       '<div class="screen fun-report">' +
         '<div class="fun-col">' +
-          '<div class="fun-score">' +
-            '<div class="fun-score-top"><span>Your score</span><b>' + s + ' / ' + MAX_SCORE + '</b></div>' +
-            '<div class="fun-bar" role="img" aria-label="Your score: ' + s + ' out of ' + MAX_SCORE + '"><span data-w="' + pct + '"></span></div>' +
+          resultCard(s, true) +
+          paras(MAIN_COPY_1) +
+          '<div class="fun-intro">' +
+            '<img src="assets/img/alex-portrait.jpg" alt="Alex Dirdara" width="900" height="900">' +
+            '<div>' + paras(INTRO_COPY) + '</div>' +
           '</div>' +
-          '<p class="opener" tabindex="-1" data-focus>Based on your answers, let me try to guess what kind of person you are.</p>' +
-          paras(MAIN_COPY) +
+          paras(MAIN_COPY_2) +
+          loopsFigure() +
+          paras(MAIN_COPY_3) +
         '</div>' +
         '<div class="fun-logos">' +
           '<p class="logos-title">I’ve worked with people from</p>' +
@@ -216,10 +367,8 @@
         '</div>' +
       '</div>';
 
-    requestAnimationFrame(function () {
-      var fill = stage.querySelector('.fun-bar span');
-      if (fill) fill.style.width = fill.getAttribute('data-w') + '%';
-    });
+    animateGauge(stage, s);
+    watchLoops(stage);
     initCalendly(stage.querySelector('[data-cal]'), 0);
     wireForm(stage.querySelector('.fun-form'), s);
   }
@@ -228,12 +377,13 @@
     stage.innerHTML =
       '<div class="screen fun-report">' +
         '<div class="fun-col">' +
-          '<p class="opener long" tabindex="-1" data-focus>Based on your answers, it sounds like you’re consistently getting the work done without needing to force yourself or deal with much internal friction. Awesome!</p>' +
+          resultCard(s, false) +
           paras([
-            'The people I work with typically have big goals and high standards, and when they see how today’s work connects to their vision, they’re a machine.',
+            'Based on your answers, it sounds like you’re <strong>consistently getting the work done without needing to force yourself</strong> or deal with much internal friction. Awesome!',
+            'The people I work with typically have big goals and high standards, and when they see how today’s work connects to their vision, <strong>they’re a machine.</strong>',
             'The problem is the rest of the time, when things start to feel off and heavy.',
-            'They end up relying on grit and discipline like running nitrous in a car, losing hours, days, or even weeks to burnout just trying to push through.',
-            'After we work together, they have an alternative to discipline. They can act daily and build momentum without force, and that off feeling is far less potent.',
+            'They end up relying on grit and discipline like <strong>running nitrous in a car</strong>, losing hours, days, or even weeks to burnout just trying to push through.',
+            'After we work together, they have <strong>an alternative to discipline.</strong> They can act daily and build momentum without force, and that off feeling is far less potent.',
             'If I got it wrong and this is something you’d like to explore, you can still <a class="fun-link" href="' + CALENDLY + '?utm_source=quiz&amp;utm_content=score-' + s + '" target="_blank" rel="noopener">book a free 30 minute call here &rarr;</a>',
             'Otherwise, feel free to:'
           ]) +
@@ -244,6 +394,7 @@
           '<p class="fun-status" data-share-status role="status"></p>' +
         '</div>' +
       '</div>';
+    animateGauge(stage, s);
   }
 
   function renderResult() {
@@ -321,7 +472,7 @@
 
   function share(statusEl) {
     var url = location.origin + location.pathname;
-    var payload = { title: 'A quick quiz for founders and executives', text: 'Ten quick questions about how you do your best work.', url: url };
+    var payload = { title: 'A quiz for founders and executives', text: 'Ten quick questions about how you do your best work.', url: url };
     if (navigator.share) {
       navigator.share(payload).catch(function () {});
       return;
