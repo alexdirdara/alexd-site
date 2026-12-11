@@ -45,7 +45,7 @@
 .g-track { stroke: rgba(244, 238, 226, .1); stroke-width: 18; }
 .g-zone { stroke-width: 4; opacity: .75; }
 .g-zone.green, .g-fill.green { stroke: #7fc8a0; }
-.g-zone.yellow, .g-fill.yellow { stroke: #e8bb4a; }
+.g-zone.yellow, .g-fill.yellow { stroke: #e07b2a; } /* orange, matching the Nitrous Loop in the graphic */
 .g-fill { stroke-width: 18; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
 .g-needle { transform-box: view-box; transform-origin: 150px 140px; }
 .g-needle path { stroke: var(--cream); stroke-width: 3.5; stroke-linecap: round; }
@@ -67,7 +67,8 @@
   .fun-intro img { width: 84px; height: 84px; }
 }
 
-/* The Nitrous Loop vs the alternative: two timelines over the same three bands */
+/* The Nitrous Loop vs steady progress: two timelines over the same three bands,
+   with progress over time beside them (below them on smaller screens) */
 .tlines {
   margin: 1.6em 0 2.2em; padding: clamp(18px, 3.5vw, 28px);
   background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
@@ -75,7 +76,7 @@
 .tline + .tline { margin-top: clamp(22px, 4vw, 32px); padding-top: clamp(22px, 4vw, 32px); border-top: 1px solid var(--line-soft); }
 .tline-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
 .tline-head h3 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); margin: 0; }
-.tline.nitrous .tline-head h3 { color: #8a6a12; }
+.tline.nitrous .tline-head h3 { color: #b45a14; }
 .tline.steady .tline-head h3 { color: var(--green-700); }
 .fun-col .tline-head p { margin: 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
 .tline-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
@@ -90,31 +91,63 @@
 .tline-bands i:nth-child(1) { background: #f8efd2; }
 .tline-bands i:nth-child(2) { background: var(--sage-50); border-top: 1px dashed var(--sage-400); border-bottom: 1px dashed var(--sage-400); }
 .tline-bands i:nth-child(3) { background: #ece7dd; }
-.tline-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(0 100% 0 0); transition: clip-path 2.4s ease-in-out; }
-.tline-chart path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.tline.nitrous path { stroke: #b58a1e; }
-.tline.steady path { stroke: var(--green-700); }
+.tline-chart svg, .tprog-chart svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  clip-path: inset(0 100% 0 0); transition: clip-path 2.4s ease-in-out;
+}
+.tline-chart path, .tprog-chart path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tline.nitrous path, .tprog-chart path.nitrous { stroke: #e07b2a; }
+.tline.steady path, .tprog-chart path.steady { stroke: var(--green-700); }
 .tline-dot, .tline-note { position: absolute; opacity: 0; transition: opacity .5s ease 1.6s; }
 .tline-dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(30, 38, 32, .15); }
-.tline.nitrous .tline-dot { background: #b58a1e; }
-.tline.steady .tline-dot { background: var(--green-700); }
+.tline.nitrous .tline-dot, .tline-dot.nitrous { background: #e07b2a; }
+.tline.steady .tline-dot, .tline-dot.steady { background: var(--green-700); }
 .tline-note {
   white-space: nowrap; font-size: .74rem; font-weight: 700; color: var(--ink);
   background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; box-shadow: var(--shadow-sm);
 }
 .tline-note.c { transform: translate(-50%, -50%); }
 .tline-note.l { transform: translate(-100%, -50%); }
-.tlines.drawn .tline-chart svg { clip-path: inset(0 0 0 0); }
+.tlines.drawn svg { clip-path: inset(-10px -10px -10px -10px); }
 .tlines.drawn .tline-dot, .tlines.drawn .tline-note { opacity: 1; }
-.tlines figcaption { text-align: right; margin-top: 10px; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tprog-x { text-align: right; margin-top: 10px; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* Progress over time */
+.tprog { display: flex; flex-direction: column; margin-top: clamp(22px, 4vw, 32px); padding-top: clamp(22px, 4vw, 32px); border-top: 1px solid var(--line-soft); }
+.tprog-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -2px 0 14px; font-size: .84rem; font-weight: 700; color: var(--ink-soft); }
+.tprog-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.tprog-legend span::before { content: ""; width: 18px; height: 4px; border-radius: 2px; }
+.tprog-legend .nitrous::before { background: #e07b2a; }
+.tprog-legend .steady::before { background: var(--green-700); }
+.tprog-chart {
+  position: relative; flex: 1; min-height: 240px;
+  border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); border-radius: 0 0 0 4px;
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line-soft) calc(25% - 1px) 25%);
+}
+.tprog-y {
+  position: absolute; left: 10px; top: 4px;
+  font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+
+/* Wide screens: the figure grows past the text column, progress chart on the right */
+@media (min-width: 980px) {
+  .tlines {
+    width: min(1060px, calc(100vw - 48px)); margin-left: calc(50% - min(530px, 50vw - 24px));
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px;
+  }
+  .tprog { margin-top: 0; padding-top: 0; border-top: 0; padding-left: 32px; border-left: 1px solid var(--line-soft); }
+  .tprog-legend { flex-direction: column; }
+}
 @media (max-width: 560px) {
   .tlines { padding: 16px 14px; }
   .tline-body { gap: 8px; }
   .tline-axis span { font-size: .58rem; letter-spacing: .05em; max-width: 48px; }
   .tline-note { font-size: .62rem; padding: 2px 7px; }
+  .tprog-chart { min-height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tline-chart svg, .tline-dot, .tline-note { transition: none; }
+  .tline-chart svg, .tprog-chart svg, .tline-dot, .tline-note { transition: none; }
+}
 }
 
 /* Logos and booking */

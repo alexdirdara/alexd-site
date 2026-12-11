@@ -226,10 +226,14 @@
     })(performance.now());
   }
 
-  /* --------------------------------------------- The Nitrous Loop vs the alternative
-     Two timelines on the same three bands (forcing, steady drive, burnout), drawn
-     in a 640 x 240 space. The curve goes through every point listed. */
-  var CHART_W = 640, CHART_H = 240;
+  /* --------------------------------------------- The Nitrous Loop vs steady progress
+     Left: two timelines on the same three bands (forcing, progress, burnout), drawn
+     in a 640 x 240 space; the curve goes through every point listed.
+     Right: progress over the same stretch of time, both lines on one chart (400 x 260).
+     The Nitrous Loop builds fast while forcing, slowly while falling off and not at all
+     in burnout; steady progress builds a little every day. Nitrous gets ahead for a
+     while, steady progress ends up ahead. */
+  var CHART_W = 640, CHART_H = 240, PROG_W = 400, PROG_H = 260;
 
   function smoothPath(pts) {
     var d = 'M' + pts[0][0] + ' ' + pts[0][1];
@@ -241,13 +245,19 @@
     }
     return d;
   }
-  function at(x, y) { return 'left:' + (x / CHART_W * 100).toFixed(2) + '%;top:' + (y / CHART_H * 100).toFixed(2) + '%'; }
+  function linePath(pts) {
+    return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' ');
+  }
+  function at(x, y, w, h) {
+    w = w || CHART_W; h = h || CHART_H;
+    return 'left:' + (x / w * 100).toFixed(2) + '%;top:' + (y / h * 100).toFixed(2) + '%';
+  }
 
   function loopChart(o) {
     return '<div class="tline ' + o.tone + '">' +
       '<div class="tline-head"><h3>' + o.title + '</h3><p>' + o.sub + '</p></div>' +
       '<div class="tline-body">' +
-        '<div class="tline-axis" aria-hidden="true"><span>Forcing</span><span>Steady drive</span><span>Burnout</span></div>' +
+        '<div class="tline-axis" aria-hidden="true"><span>Forcing</span><span>Progress</span><span>Burnout</span></div>' +
         '<div class="tline-chart">' +
           '<div class="tline-bands" aria-hidden="true"><i></i><i></i><i></i></div>' +
           '<svg viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" preserveAspectRatio="none" aria-hidden="true">' +
@@ -260,24 +270,51 @@
     '</div>';
   }
 
-  function loopsFigure() {
-    return '<figure class="tlines" aria-label="Two timelines. The Nitrous Loop: drive falls off, gets forced back up with a big push, then crashes into burnout for days before climbing back. The alternative: drive stays in a steady band, small dips come back quickly.">' +
-      loopChart({
-        tone: 'nitrous', title: 'The Nitrous Loop', sub: 'Big vision &rarr; high friction &rarr; nitrous push &rarr; burnout',
-        pts: [[0, 110], [45, 100], [90, 118], [132, 150], [155, 170], [185, 158], [212, 80], [240, 26], [268, 48], [300, 150], [332, 212], [372, 222], [412, 216], [448, 170], [478, 120], [515, 106], [548, 126], [580, 160], [608, 96], [630, 40], [640, 30]],
-        dots: [[132, 150], [240, 26], [580, 160]],
-        notes: [[132, 196, 'Fall-off point', 'c'], [226, 24, 'Nitrous push', 'l'], [392, 188, 'Burnout: days lost', 'c']]
-      }) +
-      loopChart({
-        tone: 'steady', title: 'The alternative', sub: 'Big vision &rarr; low friction &rarr; steady daily momentum',
-        pts: [[0, 110], [40, 100], [80, 114], [120, 102], [160, 112], [195, 140], [228, 106], [268, 96], [308, 110], [348, 98], [388, 110], [425, 138], [458, 104], [498, 94], [538, 108], [578, 96], [618, 104], [640, 100]],
-        dots: [[195, 140], [425, 138]],
-        notes: [[195, 180, 'Fall-off point, quick return', 'c'], [330, 44, 'Steady daily momentum', 'c']]
-      }) +
-      '<figcaption>Time &rarr;</figcaption>' +
-    '</figure>';
+  // Progress over time. Points are [x, y] in the 400 x 260 space (y grows downward).
+  // Nitrous: slow while falling off, a big jump during the push, flat in burnout, and it
+  // finishes a little over half as high as steady progress.
+  var PROG_NITROUS = [[0, 245], [82.5, 223], [125, 219], [175, 133], [187.5, 129], [280, 129], [342.5, 126], [368.8, 125], [400, 120]];
+  // Steady: a gentle ebb and flow (small dips line up with the dips on its timeline), always heading up.
+  var PROG_STEADY = [[0, 245], [45, 213], [85, 203], [125, 206], [165, 173], [200, 149], [240, 153], [280, 115], [315, 87], [350, 90], [380, 50], [400, 20]];
+
+  function progressChart() {
+    function pAt(x, y) { return at(x, y, PROG_W, PROG_H); }
+    return '<div class="tprog">' +
+      '<div class="tline-head"><h3>Progress over time</h3></div>' +
+      '<div class="tprog-legend" aria-hidden="true"><span class="nitrous">The Nitrous Loop</span><span class="steady">The Alternative</span></div>' +
+      '<div class="tprog-chart">' +
+        '<span class="tprog-y" aria-hidden="true">Progress &uarr;</span>' +
+        '<svg viewBox="0 0 ' + PROG_W + ' ' + PROG_H + '" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path class="nitrous" d="' + linePath(PROG_NITROUS) + '" vector-effect="non-scaling-stroke"/>' +
+          '<path class="steady" d="' + smoothPath(PROG_STEADY) + '" vector-effect="non-scaling-stroke"/>' +
+        '</svg>' +
+        '<span class="tline-dot nitrous" style="' + pAt(400, 120) + '"></span>' +
+        '<span class="tline-dot steady" style="' + pAt(400, 20) + '"></span>' +
+      '</div>' +
+      '<div class="tprog-x" aria-hidden="true">Time &rarr;</div>' +
+    '</div>';
   }
 
+  function loopsFigure() {
+    return '<figure class="tlines" aria-label="Two timelines and a progress chart. The Nitrous Loop: drive falls off, gets forced back up with a big push, then crashes into burnout for days before climbing back. The Alternative: drive stays in the progress band and small dips come back quickly. Over time, the Nitrous Loop gets ahead during its push, makes no progress during burnout, and The Alternative ends up further ahead.">' +
+      '<div class="tlines-left">' +
+        loopChart({
+          tone: 'nitrous', title: 'The Nitrous Loop', sub: 'Big vision &rarr; high friction &rarr; nitrous push &rarr; burnout',
+          pts: [[0, 110], [45, 100], [90, 118], [132, 150], [155, 170], [185, 158], [212, 80], [240, 26], [268, 48], [300, 150], [332, 212], [372, 222], [412, 216], [448, 170], [478, 120], [515, 106], [548, 126], [580, 160], [608, 96], [630, 40], [640, 30]],
+          dots: [[132, 150], [240, 26], [580, 160]],
+          notes: [[132, 196, 'Fall-off point', 'c'], [226, 24, 'Nitrous push', 'l'], [392, 188, 'Burnout: days lost', 'c']]
+        }) +
+        loopChart({
+          tone: 'steady', title: 'The Alternative', sub: 'Big vision &rarr; low friction &rarr; steady daily momentum',
+          pts: [[0, 110], [40, 100], [80, 114], [120, 102], [160, 112], [195, 140], [228, 106], [268, 96], [308, 110], [348, 98], [388, 110], [425, 138], [458, 104], [498, 94], [538, 108], [578, 96], [618, 104], [640, 100]],
+          dots: [[195, 140], [425, 138]],
+          notes: [[195, 180, 'Fall-off point, quick return', 'c'], [330, 44, 'Steady daily momentum', 'c']]
+        }) +
+        '<div class="tprog-x" aria-hidden="true">Time &rarr;</div>' +
+      '</div>' +
+      progressChart() +
+    '</figure>';
+  }
   // Draw the lines once the figure scrolls into view
   function watchLoops(root) {
     var fig = root.querySelector('.tlines');
@@ -315,7 +352,7 @@
   ];
   var MAIN_COPY_3 = [
     'One that made it possible to <strong>act daily and build momentum without force</strong>, where the off feeling was far less potent and they no longer needed to wrestle with it.',
-    'This is why I’d like you to scroll down and <strong>book a quick, free 30 minute call.</strong>',
+    'Experience it for yourself when you scroll down and <strong>book a quick, free 30 minute call.</strong>',
     'I’ll walk you through something I’ve only ever given to private clients in the past: <strong>a roadmap for reaching the next stage of what you’re building</strong> faster and with minimal internal friction.',
     'Most people who learn this alternative to discipline <strong>immediately understand where that feeling of friction was coming from</strong> and exactly what to do about it.',
     'If you’re interested in ongoing support, we can talk about what that looks like at the end of the call, it’ll be your choice.',
